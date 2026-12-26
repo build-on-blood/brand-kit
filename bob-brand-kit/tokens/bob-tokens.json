@@ -1,0 +1,168 @@
+{
+  "name": "BoB brand tokens",
+  "version": "1.0.0",
+  "color_space": "sRGB",
+  "colors": {
+    "blood": {
+      "hex": "#C8102E",
+      "role": "Primary: a clear crimson, red enough to name Blood at a glance yet calm, not alarm red. The drop, Blood's bar, red fills under Bone text (5.21:1)."
+    },
+    "ember": {
+      "hex": "#F0444F",
+      "role": "Blood lifted for dark grounds: thin red type and lines need more light than Blood has (5.07:1 on Char). Never a fill behind text."
+    },
+    "clot": {
+      "hex": "#8E0B20",
+      "role": "Blood deepened: the seal's disc, pressed states, and small red type on Bone (8.38:1), where Blood would be too light."
+    },
+    "char": {
+      "hex": "#111114",
+      "role": "Background. Near-black with a cool cast, so the red reads clean, not muddy."
+    },
+    "surface": {
+      "hex": "#1B1B20",
+      "role": "One step up from Char, so panels and badge halves separate from the ground without a border."
+    },
+    "line": {
+      "hex": "#2E2E35",
+      "role": "Two steps up from Char: visible as structure (dividers, watermark brackets), too dim to compete with content. Never text."
+    },
+    "steel": {
+      "hex": "#6B6B76",
+      "role": "A neutral grey with Char's cool cast, so other languages' bars sit beside Blood's red without competing (3.58:1 as graphics); muted text on Bone (4.66:1)."
+    },
+    "fog": {
+      "hex": "#A4A4AE",
+      "role": "The lightest grey that still reads as secondary: captions and fine print on dark (7.63:1 on Char, 6.94:1 on Surface)."
+    },
+    "bone": {
+      "hex": "#F3F1EC",
+      "role": "Off-white: text on dark (16.70:1) and the light background. Warmer than paper white, so it sits calmly next to red."
+    }
+  },
+  "contrast_wcag21": [
+    {
+      "fg": "bone",
+      "bg": "char",
+      "use": "text",
+      "ratio": 16.7,
+      "pass": true
+    },
+    {
+      "fg": "fog",
+      "bg": "char",
+      "use": "text",
+      "ratio": 7.63,
+      "pass": true
+    },
+    {
+      "fg": "ember",
+      "bg": "char",
+      "use": "text",
+      "ratio": 5.07,
+      "pass": true
+    },
+    {
+      "fg": "bone",
+      "bg": "blood",
+      "use": "text",
+      "ratio": 5.21,
+      "pass": true
+    },
+    {
+      "fg": "char",
+      "bg": "bone",
+      "use": "text",
+      "ratio": 16.7,
+      "pass": true
+    },
+    {
+      "fg": "steel",
+      "bg": "bone",
+      "use": "text",
+      "ratio": 4.66,
+      "pass": true
+    },
+    {
+      "fg": "clot",
+      "bg": "bone",
+      "use": "text",
+      "ratio": 8.38,
+      "pass": true
+    },
+    {
+      "fg": "blood",
+      "bg": "bone",
+      "use": "text",
+      "ratio": 5.21,
+      "pass": true
+    },
+    {
+      "fg": "blood",
+      "bg": "char",
+      "use": "graphics",
+      "ratio": 3.2,
+      "pass": true
+    },
+    {
+      "fg": "steel",
+      "bg": "char",
+      "use": "graphics",
+      "ratio": 3.58,
+      "pass": true
+    },
+    {
+      "fg": "bone",
+      "bg": "surface",
+      "use": "text",
+      "ratio": 15.2,
+      "pass": true
+    },
+    {
+      "fg": "fog",
+      "bg": "surface",
+      "use": "text",
+      "ratio": 6.94,
+      "pass": true
+    },
+    {
+      "fg": "bone",
+      "bg": "clot",
+      "use": "text",
+      "ratio": 8.38,
+      "pass": true
+    },
+    {
+      "fg": "ember",
+      "bg": "surface",
+      "use": "text",
+      "ratio": 4.61,
+      "pass": true
+    }
+  ],
+  "type": {
+    "headline": {
+      "family": "Manrope",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1"
+    },
+    "mono": {
+      "family": "Noto Sans Mono",
+      "weights": [
+        400
+      ],
+      "license": "OFL-1.1"
+    }
+  },
+  "mark": {
+    "clear_space": "one bracket foot on every side: 100/512 of the mark box (the box, not the visible bracket height)",
+    "min_size_px": {
+      "mark": 24,
+      "small_mark": 12,
+      "lockup_horizontal_width": 280
+    }
+  }
+}

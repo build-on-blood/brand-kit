@@ -1,0 +1,13 @@
+:root {
+  --bob-blood: #C8102E;
+  --bob-ember: #F0444F;
+  --bob-clot: #8E0B20;
+  --bob-char: #111114;
+  --bob-surface: #1B1B20;
+  --bob-line: #2E2E35;
+  --bob-steel: #6B6B76;
+  --bob-fog: #A4A4AE;
+  --bob-bone: #F3F1EC;
+  --bob-font-sans: 'Manrope', system-ui, sans-serif;
+  --bob-font-mono: 'Noto Sans Mono', ui-monospace, monospace;
+}
