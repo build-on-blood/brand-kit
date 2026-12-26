@@ -6,6 +6,8 @@ Use:  python build.py svg      write all SVG masters into this folder's parent (
 Fonts: env BOB_FONTS = a folder holding Manrope-Bold.ttf, Manrope-Regular.ttf, NotoSansMono-Regular.ttf
 """
 import json, math, os, subprocess, sys, tempfile
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -21,12 +23,12 @@ MO = Font(os.path.join(FONTS, 'NotoSansMono-Regular.ttf'))
 C = dict(blood='#C8102E', ember='#F0444F', clot='#8E0B20', char='#111114', surface='#1B1B20',
          line='#2E2E35', steel='#6B6B76', fog='#A4A4AE', bone='#F3F1EC')
 ROLE = dict(
-    blood='Primary: a clear crimson, red enough to name Blood at a glance yet calm, not alarm red. The drop, Blood\'s bar, red fills under Bone text (5.21:1).',
+    blood='Primary: a clear crimson, red enough to name Blood at a glance yet calm, not alarm red. The mark\'s diamond, Blood\'s bar, red fills under Bone text (5.21:1).',
     ember='Blood lifted for dark grounds: thin red type and lines need more light than Blood has (5.07:1 on Char). Never a fill behind text.',
     clot='Blood deepened: the seal\'s disc, pressed states, and small red type on Bone (8.38:1), where Blood would be too light.',
     char='Background. Near-black with a cool cast, so the red reads clean, not muddy.',
     surface='One step up from Char, so panels and badge halves separate from the ground without a border.',
-    line='Two steps up from Char: visible as structure (dividers, watermark brackets), too dim to compete with content. Never text.',
+    line='Two steps up from Char: visible as structure (dividers, watermark chevrons), too dim to compete with content. Never text.',
     steel='A neutral grey with Char\'s cool cast, so other languages\' bars sit beside Blood\'s red without competing (3.58:1 as graphics); muted text on Bone (4.66:1).',
     fog='The lightest grey that still reads as secondary: captions and fine print on dark (7.63:1 on Char, 6.94:1 on Surface).',
     bone='Off-white: text on dark (16.70:1) and the light background. Warmer than paper white, so it sits calmly next to red.')
@@ -82,25 +84,53 @@ def drop(cx, top, R, fill):
             f'fill="{C.get(fill, fill)}"/>')
 
 
+# The mark (v4): two chevrons, < and >, holding a Blood diamond, drawn pfp-first in the 512 box. Edges 35 degrees
+# from vertical; stroke 46, measured square to the edge; the chevrons' ends 36 apart; tips at x 72 and 440 (the
+# same width as before, so lockups keep their spacing); the diamond a square on its point, half-diagonal 76,
+# centred, about one stroke clear of the chevrons.
+CH_E, CH_PHI, CH_T, CH_G, CH_D = 184, 35, 46, 36, 76
+AVATAR = 1.04  # the mark's scale in bob-avatar, centred
+
+
+def chevrons():
+    """The two chevron outlines in the 512 box, as path data, and their half-height."""
+    p = math.radians(CH_PHI)
+    w = CH_T / math.cos(p)
+    a = w + CH_G / 2
+    b = (CH_E - a) / math.tan(p)
+    left = [(256 - a, 256 - b), (256 - a + w, 256 - b), (256 - CH_E + w, 256), (256 - a + w, 256 + b), (256 - a, 256 + b),
+            (256 - CH_E, 256)]
+    right = [(512 - px, py) for px, py in left]
+    path = lambda pts: 'M' + 'L'.join(f'{px:.2f} {py:.2f}' for px, py in pts) + 'Z'
+    return path(left), path(right), b
+
+
+def diamond(cx, cy, d, fill):
+    return (f'<path d="M{cx:.2f} {cy - d:.2f}L{cx + d:.2f} {cy:.2f}L{cx:.2f} {cy + d:.2f}L{cx - d:.2f} {cy:.2f}Z" '
+            f'fill="{C.get(fill, fill)}"/>')
+
+
 def mark(x=0, y=0, s=1.0, ink='bone', red='blood'):
-    """The [ drop ] mark in a 512 box at (x, y), scale s."""
+    """The < diamond > mark in a 512 box at (x, y), scale s."""
     ink = C.get(ink, ink)
-    L = 'M72 72H172V116H116V396H172V440H72Z'
-    R = 'M440 72H340V116H396V396H340V440H440Z'
+    L, R, _ = chevrons()
     return (f'<g transform="translate({x} {y}) scale({s})"><path d="{L}" fill="{ink}"/><path d="{R}" fill="{ink}"/>'
-            f'{drop(256, 137.7, 98, red)}</g>')
+            f'{diamond(256, 256, CH_D, red)}</g>')
 
 
 def small_mark(x=0, y=0, s=1.0, red='blood'):
-    return f'<g transform="translate({x} {y}) scale({s})">{drop(256, 75, 150, red)}</g>'
+    """The diamond alone (under 24 px): half-diagonal 192."""
+    return f'<g transform="translate({x} {y}) scale({s})">{diamond(256, 256, 192, red)}</g>'
 
 
 def svg(w, h, inner, bg=None, title='', desc=''):
     b = f'<rect width="{w}" height="{h}" fill="{C.get(bg, bg)}"/>' if bg else ''
-    t = f'<title>{title}</title>' if title else ''
-    d = f'<desc>{desc}</desc>' if desc else ''
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">'
-            f'{t}{d}{b}{inner}</svg>\n')
+    t = f'<title>{escape(title)}</title>' if title else ''
+    d = f'<desc>{escape(desc)}</desc>' if desc else ''
+    out = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">'
+           f'{t}{d}{b}{inner}</svg>\n')
+    ET.fromstring(out)  # every SVG the kit writes must be well-formed XML, or the build stops here
+    return out
 
 
 OUT = []  # (relative path, png widths)
@@ -153,10 +183,10 @@ def lockup_v(cx, y, H, dark=True):
 
 def build_logo():
     write('logo/bob-mark.svg', 512, 512, mark(0, 0, 1), title='BoB mark',
-          desc='A Blood-red drop held inside two empty square brackets: caps: [] with Blood inside.', png=(512, 128))
+          desc='Two Bone chevrons, < and >, holding a Blood-red diamond.', png=(512, 128))
     write('logo/bob-mark-on-light.svg', 512, 512, mark(0, 0, 1, 'char'), title='BoB mark, for light backgrounds', png=(512, 128))
-    write('logo/bob-mark-small.svg', 512, 512, small_mark(), title='BoB small mark (24 px and under)', png=(64, 32, 16))
-    write('logo/bob-avatar.svg', 512, 512, mark(51.2, 51.2, 0.8), bg='char', title='BoB avatar (GitHub org picture)', png=(500,))
+    write('logo/bob-mark-small.svg', 512, 512, small_mark(), title='BoB small mark (under 24 px)', png=(64, 32, 16))
+    write('logo/bob-avatar.svg', 512, 512, mark(round(256 * (1 - AVATAR), 2), round(256 * (1 - AVATAR), 2), AVATAR), bg='char', title='BoB avatar (org picture, X and Discord profile)', png=(500,))
     write('logo/bob-app-icon.svg', 512, 512, f'<rect width="512" height="512" rx="112" fill="{C["char"]}"/>' + mark(64, 64, 0.75),
           title='BoB app icon', png=(512, 180))
     for dark in (True, False):
@@ -200,7 +230,7 @@ def seal(x=0, y=0, s=1.0):
          arc_text('CAPS · LEAKS · MANIFEST', 19, cx, cy, 213, SB, 'bone', 140, top=False)]
     for side in (-1, 1):
         g.append(f'<circle cx="{cx + side * 207}" cy="{cy}" r="5" fill="{C["bone"]}"/>')
-    # the mark: bone brackets, bone drop, on the dark red disc
+    # the mark: bone chevrons, bone diamond, on the dark red disc
     g.append(mark(cx - 256 * 0.6, cy - 256 * 0.6, 0.6, 'bone', 'bone'))
     return f'<g transform="translate({x} {y}) scale({s})">{"".join(g)}</g>'
 
@@ -362,14 +392,11 @@ def ms(key):
 def x_header():
     W, H = 1500, 500
     g = []
-    # the whole header is a cage: two giant brackets in Line
-    t, foot = 44, 120
-    for side in (0, 1):
-        x0 = 60 if side == 0 else W - 60 - t
-        fx = x0 if side == 0 else x0 + t - foot
-        g.append(f'<rect x="{x0}" y="50" width="{t}" height="400" fill="{C["line"]}"/>')
-        g.append(f'<rect x="{fx}" y="50" width="{foot}" height="{t}" fill="{C["line"]}"/>')
-        g.append(f'<rect x="{fx}" y="{450 - t}" width="{foot}" height="{t}" fill="{C["line"]}"/>')
+    # the whole header is a cage: the mark's two chevrons, 400 tall, in Line
+    L, R, b = chevrons()
+    k = 400 / (2 * b)
+    g.append(f'<path transform="translate({60 - (256 - CH_E) * k:.2f} {250 - 256 * k:.2f}) scale({k:.5f})" d="{L}" fill="{C["line"]}"/>')
+    g.append(f'<path transform="translate({W - 60 - (256 + CH_E) * k:.2f} {250 - 256 * k:.2f}) scale({k:.5f})" d="{R}" fill="{C["line"]}"/>')
     s, w = lockup_h(0, 0, 220)
     g.append(f'<g transform="translate({(W - w) / 2 + 40:.0f} 96)">{s}</g>')
     g.append(T('Verified tooling for the Blood programming language', 30, W / 2 + 40, 382, SR, 'fog', anchor='middle'))
@@ -419,7 +446,7 @@ def build_tokens():
                                 'pass': cr(a, b) >= (4.5 if u == 'text' else 3)} for a, b, u in PAIRS],
            'type': {'headline': {'family': 'Manrope', 'weights': [400, 700], 'license': 'OFL-1.1'},
                     'mono': {'family': 'Noto Sans Mono', 'weights': [400], 'license': 'OFL-1.1'}},
-           'mark': {'clear_space': 'one bracket foot on every side: 100/512 of the mark box (the box, not the visible bracket height)',
+           'mark': {'clear_space': 'one chevron end (56/512 of the mark box) on every side, measured from the mark; the mark files already hold it (72/512 at the sides, 99/512 above and below)',
                     'min_size_px': {'mark': 24, 'small_mark': 12, 'lockup_horizontal_width': 280}}}
     assert all(p['pass'] for p in tok['contrast_wcag21']), 'a pairing fails contrast'
     json.dump(tok, open(os.path.join(KIT, 'tokens/bob-tokens.json'), 'w', newline='\n'), indent=2)
@@ -454,7 +481,7 @@ def build_sheet():
     g.append(small_mark(1110 + 3 * 130 - 20, 570 - 8, 16 / 512))
     g.append(T('96 · 48 · 24 px · small mark under 24', 18, 1095, 690, MO, 'fog'))
     labels = ['On dark', 'On light', 'Seal: earned, not a logo', 'Sizes']
-    g.append(T('caps: [] — an empty capability list — holding Blood', 20, W - 80, 376, MO, 'fog', anchor='end'))
+    g.append(T('< > — two code chevrons holding Blood', 20, W - 80, 376, MO, 'fog', anchor='end'))
     for i, (lx, t) in enumerate(zip((80, 410, 740, 1070), labels)):
         g.append(T(t, 20, lx, 756, SR, 'fog'))
 
@@ -465,7 +492,7 @@ def build_sheet():
         g.append(f'<rect x="{cx}" y="{cy}" width="272" height="130" rx="12" fill="{C[k]}" stroke="{C["line"]}" stroke-width="2"/>')
         g.append(T(k.capitalize(), 26, cx, cy + 168, SB, 'bone'))
         g.append(T(C[k], 22, cx, cy + 200, MO, 'fog'))
-    for j, t in enumerate(('Red marks Blood:', 'the drop, Blood\'s bar,', 'the seal. Never', 'decoration or body text.')):
+    for j, t in enumerate(('Red marks Blood:', 'the diamond, Blood\'s bar,', 'the seal. Never', 'decoration or body text.')):
         g.append(T(t, 22, 1248, 1130 + 32 * j, SR, 'bone' if j == 0 else 'fog'))
 
     head(1350, 'Type')
@@ -482,12 +509,12 @@ def build_sheet():
     g.append(nest(680, 1770, 498, 280, 1200, 675, f'<rect width="1200" height="675" fill="{C["char"]}"/>' + quote_card()))
     g.append(f'<rect x="80" y="1770" width="560" height="280" fill="none" stroke="{C["line"]}" stroke-width="2"/>')
     g.append(f'<rect x="680" y="1770" width="498" height="280" fill="none" stroke="{C["line"]}" stroke-width="2"/>')
-    donts = ['No gradients, glow, shadows', 'No drips, splatter, gore', 'Never recolour the drop',
+    donts = ['No gradients, glow, shadows', 'No drips, splatter, gore', 'Diamond: Blood, or one colour',
              'Never stretch or rotate', 'Seal only after all 3 checks', 'Numbers only from MEASURED']
     g.append(T("DON'T", 20, 1218, 1800, SB, 'ember', 220))
     for i, t in enumerate(donts):
         g.append(T('×  ' + t, 20, 1218, 1844 + i * 36, SR, 'fog'))
-    g.append(T('Clear space: one bracket foot (100/512 of the mark box) on every side. Minimum: mark 24 px, small mark 12 px, lockup 280 px.',
+    g.append(T('Clear space: one chevron end (56/512 of the mark box) on every side. Minimum: mark 24 px, small mark 12 px, lockup 280 px.',
                20, 80, 2140, SR, 'fog'))
     g.append(T('Fonts: Manrope, Noto Sans Mono — SIL Open Font License 1.1. Numbers: blood-bench, MEASURED.', 20, 80, 2180, SR, 'fog'))
     write('sheet/bob-brand-sheet.svg', W, H, ''.join(g), bg='char', title='BoB brand sheet', png=(1600,))

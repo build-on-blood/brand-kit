@@ -15,7 +15,7 @@ is up.
 
 | Folder | Files | Use |
 |---|---|---|
-| `logo/` | `bob-mark`, `bob-mark-on-light`, `bob-mark-small`, `bob-avatar`, `bob-app-icon`, `bob-lockup-horizontal-{dark,light}`, `bob-lockup-stacked-{dark,light}`, `bob-wordmark-{dark,light}` | The mark, the wordmark and the two lockups. `bob-avatar` is the org picture (500 px). |
+| `logo/` | `bob-mark`, `bob-mark-on-light`, `bob-mark-small`, `bob-avatar`, `bob-app-icon`, `bob-lockup-horizontal-{dark,light}`, `bob-lockup-stacked-{dark,light}`, `bob-wordmark-{dark,light}` | The mark, the wordmark and the two lockups. `bob-avatar` is the profile picture for the org, X and Discord (500 px), drawn to survive a circle crop. |
 | `seal/` | `sealed-in-blood`, `sealed-in-blood-attestation`, `sealed-in-blood-attestation-template` | The Sealed in Blood seal, and the seal beside its attestation line (1200×280). Rules below. |
 | `badges/` | `written-in-blood`, `caps-none`, `sealed-in-blood` | README badges, 20 px high. |
 | `github/` | `social-preview-<repo>` (6 repos), `social-preview-template`, `readme-banner-{dark,light}`, `readme-banner-template`, `readme-banner-repo-example` | Social previews (1280×640) and README banners (1280×320). |
@@ -36,12 +36,12 @@ Noto Sans Mono first (see `NOTICES.md`). All other masters have their text outli
 
 | Token | Hex | Role |
 |---|---|---|
-| Blood | `#C8102E` | Primary. The drop, Blood's bar, the seal, red fills that carry Bone text (5.21:1). |
+| Blood | `#C8102E` | Primary. The mark's diamond, Blood's bar, the seal, red fills that carry Bone text (5.21:1). |
 | Ember | `#F0444F` | Blood lifted for dark grounds: thin red type and lines need more light than Blood has (5.07:1 on Char). Never a fill behind text. |
 | Clot | `#8E0B20` | Blood deepened: the seal's disc, pressed states, and small red type on Bone (8.38:1). |
 | Char | `#111114` | Background. Near-black with a cool cast, so the red reads clean. |
 | Surface | `#1B1B20` | One step up from Char, so panels and badge halves separate without a border. |
-| Line | `#2E2E35` | Two steps up from Char: visible as structure (dividers, watermark brackets), too dim to compete. Never text. |
+| Line | `#2E2E35` | Two steps up from Char: visible as structure (dividers, watermark chevrons), too dim to compete. Never text. |
 | Steel | `#6B6B76` | A cool neutral, so other languages' bars sit beside Blood's red without competing (3.58:1 as graphics); muted text on Bone (4.66:1). |
 | Fog | `#A4A4AE` | The lightest grey that still reads as secondary: captions and fine print on dark (7.63:1 on Char). |
 | Bone | `#F3F1EC` | Text on dark (16.70:1) and the light background. |
@@ -49,33 +49,39 @@ Noto Sans Mono first (see `NOTICES.md`). All other masters have their text outli
 Contrast ratios are WCAG 2.x, computed by `source/build.py`, which refuses to build if a listed text pair drops
 below 4.5:1 or a graphics pair below 3:1. Steel is never text on Char or Surface.
 
-**Red marks Blood.** The drop, Blood's own bar in a chart, and the seal. Never decoration or body text. A
-small drop may also sit beside the name of a Blood repository or tool, one per name, as on the shelf card.
-There it is an accent, not information: Blood on Surface is 2.92:1 (on Char 3.20:1), so never let a drop carry
+**Red marks Blood.** The mark's diamond, Blood's own bar in a chart, and the seal. Never decoration or body
+text. A small drop may also sit beside the name of a Blood repository or tool, one per name, as on the shelf card,
+or after a Blood figure, as on the quote card. There it is an accent, not information: Blood on Surface is 2.92:1 (on Char 3.20:1), so never let a drop carry
 meaning on its own.
 
 ## Fonts
 
 - **Manrope** (Bold, Regular): headings, the wordmark, UI text. Geometric and open; it reads well large and small.
-- **Noto Sans Mono** (Regular): numbers, code, `caps: []`. Clear digits, and the brackets match the mark.
+- **Noto Sans Mono** (Regular): numbers, code, `caps: []`. Clear digits and plain punctuation.
 
 Both are under the SIL Open Font License 1.1. In CSS, fall back to `system-ui` and `ui-monospace`.
 
 ## The mark
 
-A Blood-red drop held inside two empty square brackets: `caps: []` (an empty capability list) with Blood inside.
+Two chevrons, `<` and `>`, holding a Blood-red diamond: code around Blood. Drawn from code in v4, in the kit's colours.
 
-- **Clear space:** one bracket foot on every side: 100/512 of the mark's square box (the box the SVG is drawn in,
-  not the visible bracket height). The mark files already include this space.
-- **Minimum size:** mark 24 px; below that use `bob-mark-small` (the drop alone), down to 12 px.
+- **Clear space:** one chevron end on every side, measured from the mark: 56/512 of the mark's square box (the
+  box the SVG is drawn in). The mark files already hold it: 72/512 at the sides, 99/512 above and below.
+- **Drawing (v4):** in the 512 box, the chevrons' edges run 35 degrees from vertical; the stroke is 46, measured
+  square to the edge; the chevrons' ends are 36 apart, so they read as two shapes at 32 px; the tips sit at 72
+  and 440. The diamond is a square on its point, half-diagonal 76, centred, about one stroke clear of the
+  chevrons. `bob-avatar` sets the mark at 1.04 of the square: the tips reach 75% of a circle crop's radius.
+- **Minimum size:** mark 24 px; below that use `bob-mark-small` (the diamond alone), down to 12 px.
   Horizontal lockup 280 px wide; below that, the mark alone.
-- On light backgrounds use `bob-mark-on-light` or the `-light` lockups. The drop stays Blood red on both.
+- On light backgrounds use `bob-mark-on-light` or the `-light` lockups. The diamond stays Blood red on both.
 
 ## Don't
 
 - No gradients, glow or shadows on the mark or the wordmark.
-- No drips, splatter, gore or horror styling. The drop is clean and still.
-- Never recolour the drop. It is Blood red, always.
+- No drips, splatter, gore or horror styling. The diamond and the drop accents are clean and still.
+- Never recolour the diamond or a drop accent. They are Blood red, always, except in three one-colour uses: the
+  seal (Bone on its red disc), the seal badge's icon (a Bone drop in its red circle) and the social-preview
+  watermark (Line and Surface).
 - Never stretch, rotate, outline or re-space the mark or the wordmark.
 - Never put the seal or the seal badge on anything that has not earned it (below).
 - Never print a performance number that is not MEASURED in blood-bench (below).

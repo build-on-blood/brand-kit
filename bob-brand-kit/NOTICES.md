@@ -15,7 +15,7 @@ The SIL Open Font License 1.1 allows these fonts to be used in artwork of any ki
 
 The marks, the seal, the badges and the templates in this kit were drawn for Build on Blood (BoB). They are released under the license of the repository that holds this kit. Every build-on-blood repository listed MIT on 25 Dec 2026 (GitHub's license field).
 
-**Marks (proposed, for the maintainers to confirm):** whatever license the files carry, the BoB name, the `[ drop ]` mark and the Sealed in Blood seal and badge may not be used to suggest endorsement by BoB, or that a verification passed when it did not.
+**Marks (proposed, for the maintainers to confirm):** whatever license the files carry, the BoB name, the chevron mark (`< >` holding a diamond) and the Sealed in Blood seal and badge may not be used to suggest endorsement by BoB, or that a verification passed when it did not.
 
 ## Benchmark figures
 
