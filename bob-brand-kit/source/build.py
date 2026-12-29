@@ -90,6 +90,7 @@ def drop(cx, top, R, fill):
 # centred, about one stroke clear of the chevrons.
 CH_E, CH_PHI, CH_T, CH_G, CH_D = 184, 35, 46, 36, 76
 AVATAR = 1.04  # the mark's scale in bob-avatar, centred
+AVATAR_PADDED = 0.78  # the mark's scale in bob-avatar-padded, centred: 56% of the canvas wide, for platforms that crop wide
 
 
 def chevrons():
@@ -187,6 +188,7 @@ def build_logo():
     write('logo/bob-mark-on-light.svg', 512, 512, mark(0, 0, 1, 'char'), title='BoB mark, for light backgrounds', png=(512, 128))
     write('logo/bob-mark-small.svg', 512, 512, small_mark(), title='BoB small mark (under 24 px)', png=(64, 32, 16))
     write('logo/bob-avatar.svg', 512, 512, mark(round(256 * (1 - AVATAR), 2), round(256 * (1 - AVATAR), 2), AVATAR), bg='char', title='BoB avatar (org picture, X and Discord profile)', png=(500,))
+    write('logo/bob-avatar-padded.svg', 512, 512, mark(round(256 * (1 - AVATAR_PADDED), 2), round(256 * (1 - AVATAR_PADDED), 2), AVATAR_PADDED), bg='char', title='BoB padded avatar (where a platform crops the picture wide, as in link cards)', png=(1600, 500))
     write('logo/bob-app-icon.svg', 512, 512, f'<rect width="512" height="512" rx="112" fill="{C["char"]}"/>' + mark(64, 64, 0.75),
           title='BoB app icon', png=(512, 180))
     for dark in (True, False):
@@ -341,6 +343,21 @@ def social(repo, desc, live=False):
     return ''.join(g)
 
 
+def share_card(head='Build on Blood', sub='The Blood ecosystem, built in the open.', url='github.com/build-on-blood'):
+    """The org's link card: social()'s layout and sizes, with the org's headline, subline and URL."""
+    W, H = 1280, 640
+    g = [mark(820, 96, 0.94, 'line', 'surface'), mark(72, 64, 64 / 512, 'bone'), T('build-on-blood', 24, 148, 105, MO, 'fog')]
+    size = 96
+    while width(head, size, SB, -10) > 760: size -= 4
+    g.append(T(head, size, 72, 300, SB, 'bone', -10))
+    for i, line in enumerate(wrap(sub, 34, 740)[:3]):
+        g.append(T(line, 34, 72, 370 + 48 * i, SR, 'fog'))
+    g.append(T(url, 24, 72, 568, MO, 'fog'))
+    p, _ = pill('PRE-ALPHA', W - 72, 538, 'ember', 18, 'end')
+    g.append(p)
+    return ''.join(g)
+
+
 def banner(dark=True, repo=None, live=False):
     W, H = 1280, 320
     bg, ink, sub = ('char', 'bone', 'fog') if dark else ('bone', 'char', 'steel')
@@ -367,6 +384,7 @@ def build_github():
               title=f'{repo} social preview', png=(1280,))
     write('github/social-preview-template.svg', 1280, 640, social('', '', live=True), bg='char',
           title='Social preview template (live text: edit, then export 1280x640 PNG)')
+    write('github/bob-share-card.svg', 1280, 640, share_card(), bg='char', title='BoB share card (link card for the org, 1280x640)', png=(1280,))
     for dark in (True, False):
         s, bg = banner(dark)
         write(f'github/readme-banner-{"dark" if dark else "light"}.svg', 1280, 320, s, bg=bg,
