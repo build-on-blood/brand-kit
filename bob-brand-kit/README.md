@@ -15,10 +15,10 @@ is up.
 
 | Folder | Files | Use |
 |---|---|---|
-| `logo/` | `bob-mark`, `bob-mark-on-light`, `bob-mark-small`, `bob-avatar`, `bob-app-icon`, `bob-lockup-horizontal-{dark,light}`, `bob-lockup-stacked-{dark,light}`, `bob-wordmark-{dark,light}` | The mark, the wordmark and the two lockups. `bob-avatar` is the profile picture for the org, X and Discord (500 px), drawn to survive a circle crop. |
+| `logo/` | `bob-mark`, `bob-mark-on-light`, `bob-mark-small`, `bob-avatar`, `bob-avatar-padded`, `bob-app-icon`, `bob-lockup-horizontal-{dark,light}`, `bob-lockup-stacked-{dark,light}`, `bob-wordmark-{dark,light}` | The mark, the wordmark and the two lockups. `bob-avatar` is the profile picture for X and Discord (500 px), drawn to survive a circle crop. `bob-avatar-padded` (1600 and 500 px) is the GitHub org picture and the picture for any place that crops wide: compose for the crop, not the square. |
 | `seal/` | `sealed-in-blood`, `sealed-in-blood-attestation`, `sealed-in-blood-attestation-template` | The Sealed in Blood seal, and the seal beside its attestation line (1200×280). Rules below. |
 | `badges/` | `written-in-blood`, `caps-none`, `sealed-in-blood` | README badges, 20 px high. |
-| `github/` | `social-preview-<repo>` (6 repos), `social-preview-template`, `readme-banner-{dark,light}`, `readme-banner-template`, `readme-banner-repo-example` | Social previews (1280×640) and README banners (1280×320). |
+| `github/` | `social-preview-<repo>` (6 repos), `social-preview-template`, `bob-share-card`, `readme-banner-{dark,light}`, `readme-banner-template`, `readme-banner-repo-example` | Social previews (1280×640), the org's own link card `bob-share-card` (1280×640), and README banners (1280×320). |
 | `social/` | `x-header`, `quote-card-stream-validate`, `quote-card-template` | X header (1500×500) and the benchmark quote card (1200×675). Design only; nothing has been posted. |
 | `announce/` | `bob-speed-loop-wide.gif` / `.mp4`, storyboard, frame SVGs | The speed loop for READMEs and the web (1200×675, 5.5 s). |
 | `announce/launch/` | `bob-speed-loop`, `bob-more-receipts`, `bob-caps-loop` (each `.gif` / `.mp4`, storyboard, frame SVGs); `bob-builders-card`, `bob-shelf-card` | For posts: the speed loop (stream validation), a second loop (token scan, then checksum), the capability loop (GIF 864×1080, MP4 1080×1350), the builders card and the repo shelf (1200×675). |
@@ -71,6 +71,9 @@ Two chevrons, `<` and `>`, holding a Blood-red diamond: code around Blood. Drawn
   square to the edge; the chevrons' ends are 36 apart, so they read as two shapes at 32 px; the tips sit at 72
   and 440. The diamond is a square on its point, half-diagonal 76, centred, about one stroke clear of the
   chevrons. `bob-avatar` sets the mark at 1.04 of the square: the tips reach 75% of a circle crop's radius.
+  `bob-avatar-padded` sets it at 0.78: the mark is 56% of the canvas wide and 48% tall, centred. At 1600 px it
+  fits a 1.91:1 centre crop with 36 px to spare above and below, and a 2:1 crop with 17 px. Inside such a crop
+  the clear space is not kept. A mark at 0.60 would keep it (measured for v5, not shipped).
 - **Minimum size:** mark 24 px; below that use `bob-mark-small` (the diamond alone), down to 12 px.
   Horizontal lockup 280 px wide; below that, the mark alone.
 - On light backgrounds use `bob-mark-on-light` or the `-light` lockups. The diamond stays Blood red on both.
@@ -133,6 +136,11 @@ identical outputs, process start, the hardware line on the quote card) are writt
 blood-bench's README: check them too when a receipt changes.
 
 ## Using it on GitHub
+
+**Org picture:** use `logo/png/bob-avatar-padded.png` (1600 px). X builds the link card for the org's GitHub
+page from the org picture and crops it wide (seen on X, 29 Dec 2026), and the full-bleed
+`bob-avatar` lost its chevron tips there. A site that shares the org can carry `github/png/bob-share-card.png`
+as its page image.
 
 **Social preview:** repo Settings → General → Social preview → upload `github/png/social-preview-<repo>.png`.
 For a new repo, copy `github/social-preview-template.svg`, change the name and description, and export at 1280×640.
